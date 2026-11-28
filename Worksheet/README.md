@@ -1345,5 +1345,3 @@ Consider random forest, which of the following statement is True? Select All tha
 **答案：B、C、D。**
 
 ---
-
-*附：所有圖檔位於 `figures/`（`q2_single.png`、`q2_complete.png`、`q2_average.png`、`q6_roc.png`、`q15a.png`、`q15b.png`）。題目中 `fig.1.png`–`fig.5.png` 為原 repo 內既有的題目附圖。*
