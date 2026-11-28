@@ -77,6 +77,8 @@ Consider the distance matrix shown below. Use agglomerative algorithm to group t
 | 6 | {A2,A7} + {A1,A4,A5,A6,A8} | 11 | A2–A6=11 |
 | 7 | A3 + 其餘 | 11 | A3–A4=11（與步驟 6 平手，順序可互換，最後都在 11） |
 
+![single](figures/q2_single.png)
+
 直覺：單鏈會產生「鏈狀（chaining）」效應，合併高度很低（2~11）。
 
 ### (B) Perform agglomerative clustering with complete-link and show its dendrogram.
@@ -95,6 +97,8 @@ Consider the distance matrix shown below. Use agglomerative algorithm to group t
 | 6 | A3 + {A2,A4,A5,A6,A7} | 55 | max(55,47,11,23,54)=55（< A3–{A1,A8}=65） |
 | 7 | {A1,A8} + 其餘 | 95 | A1–A7=95 |
 
+![complete](figures/q2_complete.png)
+
 ### (C) Perform agglomerative clustering with average-link and show its dendrogram.
 
 ***Ans***
@@ -110,6 +114,8 @@ Consider the distance matrix shown below. Use agglomerative algorithm to group t
 | 5 | {A2,A7} + {A4,A5,A6} | 25.83 | (49+35+11+26+21+13)/6=155/6 |
 | 6 | A3 + {A2,A4,A5,A6,A7} | 38 | (55+47+11+23+54)/5=190/5 |
 | 7 | {A1,A8} + 其餘 | 44.92 | 539/12（12 對距離總和 539） |
+
+![average](figures/q2_average.png)
 
 三種準則比較：single-link 最後在高度 11 全部合併；complete-link 與 average-link 會把 {A1,A8} 當成最後才併入的離群小群（高度 95 / 44.9），A3 次之。
 
@@ -265,6 +271,8 @@ Given the table below, plot the ROC curve for 0, 0.2, 0.4, 0.6, 0.8, and 1 on th
 | 0.6 | 2 / 1 | (0.25, 1) | 1 / 1 | (0.25, 0.5) |
 | 0.8 | 1 / 0 | (0, 0.5) | 1 / 0 | (0, 0.5) |
 | 1 | 0 / 0 | (0, 0) | 0 / 0 | (0, 0) |
+
+![ROC](figures/q6_roc.png)
 
 **哪一個分類器？**
 - 兩個分類器對 6 筆資料的**排序完全相同**（P, N, P, N, N, N），因此**完整的 ROC 曲線相同，AUC 皆為 7/8 = 0.875**（8 組 P–N 配對中有 7 組排對）。ROC／AUC 只看排序，所以僅靠 ROC 無法分出高下。
@@ -744,6 +752,8 @@ Consider $k$-NN using Euclidean distance on the following dataset, where each po
 
 所以**藍色區域是一個旋轉 45° 的正方形（菱形）**，頂點為 **(5,3)、(6,4)、(7,3)、(6,2)**，其餘整個平面預測為紅色。決策邊界就是這個菱形的四條邊（紅點之間的 Voronoi 邊界同類，不構成決策邊界）。
 
+![q15a](figures/q15a.png)
+
 ### (B) Would the decision boundary be different if another blue point was added to the data set at (6.1; 3.1)? Why or why not?
 
 ***Ans***
@@ -751,6 +761,8 @@ Consider $k$-NN using Euclidean distance on the following dataset, where each po
 **會不同。** 1-NN 的邊界由所有訓練點決定，新增的藍點會產生自己的 Voronoi 區域，並與原藍點的區域合併（同類不畫邊界）。新點 (6.1, 3.1) 往右上偏移了 (0.1, 0.1)，所以藍色區域**略向右上方擴張**（朝 (7,4) 與 (7,2) 那一側），其餘靠左的邊界不變。
 
 例：點 $q=(6.6,3.4)$ 原本在 $x+y=10$ 的邊界上（與藍點 (6,3) 及紅點 (7,4) 等距， $d^2=0.52$），新增後距新藍點 $d^2=0.34$ 更近，因此被判為藍色；邊界確實移動了（圖中菱形的右上與右下兩邊被推出去，並出現新的轉折）。
+
+![q15b](figures/q15b.png)
 
 ---
 
