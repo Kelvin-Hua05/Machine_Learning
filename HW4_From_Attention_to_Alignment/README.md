@@ -56,12 +56,29 @@ A character LM with vocabulary $\lbrace a, b, c \rbrace$ is teacher-forced on on
 
 - (ii) Compare one self-attention layer with one RNN layer for a length-$`L`$ sequence, in terms of the longest path a gradient travels between two positions and the amount of work that can be parallelized.
  
-## Part II: Post-training a Pretrained Model [65 marks]
+# Part II: Post-training a Pretrained Model
  
-A pre-trained base model predicts the next token well but does not follow instructions. You will post-train a real open-source base model into an instruction follower and measure what changed. Use a small base model that fits a T4, e.g. Qwen2.5-0.5B or GPT-2; a stronger instruct model is used only as an automatic judge.
+A pre-trained base model predicts the next token well but does not follow instructions. You will post-train a real open-source base model into an instruction follower and measure what changed. Use a small base model that fits a T4, e.g. `Qwen2.5-0.5B` or `GPT-2`; a stronger instruct model is used only as an automatic judge.
  
-1. **The base model, zero-shot (10 points).** Load the base model and prompt it with 10 instructions (e.g. from a held-out slice of `tatsu-lab/alpaca`). Show, with two or three transcripts, that it continues text rather than following the instruction, and define the evaluation you will reuse in part 3 (Evaluation): a pairwise win-rate judged by an instruct model, plus one objective check such as output-format adherence.
-2. **Supervised fine-tuning with LoRA (25 points).** Fine-tune the base model with LoRA (PEFT/TRL `SFTTrainer`) on a few-thousand-example instruction set (e.g. 3–5k Alpaca or Dolly examples) using the model's chat template. Report your LoRA configuration ($r$, $\alpha$, target modules, dropout), hyperparameters, and the training-loss curve. State the number of trainable vs. total parameters and explain why LoRA makes this feasible on a T4. Finally, show that the same prompts from part 1 now produce instruction-following answers.
-3. **Evaluation (20 points).** On a held-out set of ≥ 25 instructions, compare base vs. SFT: (a) the win-rate of SFT over base, judged by an instruct model (e.g. Llama-3-8B-Instruct, 4-bit) with the prompt asking for `[[A]]`/`[[B]]`/`[[C]]` (count a tie as half a win); (b) a positional-bias check — swap the two answers and report the consistency rate (the fraction of items on which the judge prefers the same answer regardless of order); (c) your objective format check from part 1. Report all three numbers and read them in two or three sentences.
-4. **Analyze the alignment cost (10 points).** Evaluate base and SFT on a small capability probe (e.g. 50 items of a multiple-choice or arithmetic set, scored by exact match). Did instruction-tuning help, hurt, or leave raw capability unchanged? Relate your finding to catastrophic forgetting and to why LoRA (which freezes the base weights) can mitigate it.
+## 1. **The base model, zero-shot** 
+
+Load the base model and prompt it with 10 instructions (e.g. from a held-out slice of `tatsu-lab/alpaca`). Show, with two or three transcripts, that it continues text rather than following the instruction, and define the evaluation you will reuse in part 3 (Evaluation): a pairwise win-rate judged by an instruct model, plus one objective check such as output-format adherence.
+
+## 2. **Supervised fine-tuning with LoRA** 
+
+Fine-tune the base model with LoRA (PEFT/TRL `SFTTrainer`) on a few-thousand-example instruction set (e.g. 3–5k Alpaca or Dolly examples) using the model's chat template. Report your LoRA configuration ($r$, $\alpha$, target modules, dropout), hyperparameters, and the training-loss curve. State the number of trainable vs. total parameters and explain why LoRA makes this feasible on a T4. Finally, show that the same prompts from part 1 now produce instruction-following answers.
+
+## 3. **Evaluation** 
+
+On a held-out set of ≥ 25 instructions, compare base vs. SFT: 
+
+- (a) the win-rate of SFT over base, judged by an instruct model (e.g. `Llama-3-8B-Instruct`, 4-bit) with the prompt asking for `[[A]]`/`[[B]]`/`[[C]]` (count a tie as half a win);
+
+-  (b) a positional-bias check — swap the two answers and report the *consistency rate* (the fraction of items on which the judge prefers the same answer regardless of order);
+
+-  (c) your objective format check from part 1. Report all three numbers and read them in two or three sentences.
+
+## 4. **Analyze the alignment cost** 
+
+Evaluate base and SFT on a small capability probe (e.g. 50 items of a multiple-choice or arithmetic set, scored by exact match). Did instruction-tuning help, hurt, or leave raw capability unchanged? Relate your finding to catastrophic forgetting and to why LoRA (which freezes the base weights) can mitigate it.
  
