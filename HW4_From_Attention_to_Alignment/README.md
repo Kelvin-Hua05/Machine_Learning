@@ -1,29 +1,12 @@
-**100 marks in total (15% final grade)**
- 
-# Assignment 4: From Attention to Alignment
- 
-**Due Date:** 19 Dec. (by 11:59 pm)
- 
-## Assignment Overview
- 
-- **Objectives:** You will work through the attention mechanism and the pre-training objective by hand, then post-train a real open-source model into an instruction follower.
-- **Constraints:**
+# Constraints:
   1. Part I is done by hand (show your working). Part II may use Hugging Face `transformers`, `datasets`, `peft` and `trl`.
   2. Use only open-source models and data downloaded from Hugging Face; no paid APIs (OpenAI, Anthropic, Gemini). Everything must run on a free Colab T4 (15 GB) or a 3090. For models above ∼1B parameters, use 4-bit quantization (`BitsAndBytesConfig`).
   3. Fix all random seeds to 0, keep all notebook outputs, and use the data splits announced on e3. TA baseline numbers for Part II are posted on e3; evaluate the held-out test set only once.
-- **General Instructions:** Two compulsory components:
-  1. Part I: Attention and Pre-training by Hand (35 Points)
-  2. Part II: Post-training a Pretrained Model (65 Points)
-- **Submission Guidelines:** Submit through the e3 system:
-  1. `A4_[ID].zip`: your notebook(s) with all outputs. Use separate notebooks for the finetuning model and the judge model in Part II to avoid GPU-memory (OOM) residue.
-  2. `A4_[ID].pdf`: your Part I solutions, every requested table and plot, your written analysis, and viewable links to your Colab notebook(s).
-- **Late Submission Policy:**
-  1. 25% penalty: From 15 minutes to 1 day late
-  2. 50% penalty: From 1 day to 2 days late
-  3. 100% penalty: More than 2 days late
----
+
+- **Guidelines:**
+your notebook(s) with all outputs. Use *separate* notebooks for the finetuning model and the judge model in Part II to avoid GPU-memory (OOM) residue.
  
-## Part I: Attention and Pre-training by Hand [35 marks]
+# Part I: Attention and Pre-training by Hand
  
 Before trusting a model with a billion parameters, every engineer traces one sequence through a single attention head and one pre-training step by hand. Round all values to four decimal places and show your working.
  
@@ -33,16 +16,45 @@ $$\mathrm{Attn}(Q, K, V) = \mathrm{softmax}\left(\frac{QK^\top}{\sqrt{d_k}} + M\
  
 where $M$ is the causal mask ($M_{ij} = -\infty$ for $j > i$, else $0$), and the softmax is taken over each row.
  
-1. **Shapes and parameters (5 points).** A decoder block has query/key/value/output projections $W_Q, W_K, W_V, W_O$ (each in $\mathbb{R}^{d \times d}$, with a bias), two LayerNorms (each with a scale and a shift), and a position-wise FFN $d \to d_{ff} \to d$ (two affine layers). Give the parameter count of one block as a formula in $d, d_{ff}$, then count the whole model for $d=64$, $n_{head}=4$, $d_{ff}=256$, $n_{layer}=2$, vocabulary $V=2000$, context length $L=64$, learned positional embeddings, a final LayerNorm, and a weight-tied LM head (no separate output matrix or bias).
-2. **One attention head, by hand (10 points).** Take $L = 3$, $d_k = 2$, and (projections already applied)
-   $$Q = \begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix}, \quad K = \begin{pmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{pmatrix}, \quad V = \begin{pmatrix} 1 & 2 \\ 3 & 4 \\ 5 & 6 \end{pmatrix}.$$
-   Compute the scaled scores $QK^\top/\sqrt{d_k}$, apply the causal mask, take the row-wise softmax to get the attention matrix $P$, and compute the output $PV$. Then state what the output of position 1 would be without the mask, and explain in one sentence why the causal mask is required when pre-training a language model with a next-token objective.
-3. **Scaling and position (5 points).** (i) Explain why the scores are divided by $\sqrt{d_k}$: what happens to the softmax if $d_k$ is large and this factor is removed? (ii) Sinusoidal positional encodings are $PE(p, 2i) = \sin(p/10000^{2i/d})$, $PE(p, 2i+1) = \cos(p/10000^{2i/d})$. For $d = 4$, compute $PE(0)$, $PE(1)$, $PE(2)$, and explain why some position signal is needed even though the block already uses a causal mask.
-4. **The pre-training objective, by hand (10 points).** A character LM with vocabulary $\{a, b, c\}$ is teacher-forced on one sequence. At three positions it outputs the logits below, and the next-token targets are $b, c, a$ (indices 1, 2, 0):
-   pos 1: $(2.0, 1.0, 0.0)$, pos 2: $(0.0, 2.0, 1.0)$, pos 3: $(1.0, 0.0, 2.0)$.
-   (i) Compute the softmax at each position and the probability it assigns to the target. (ii) Compute the mean next-token cross-entropy $J = -\frac{1}{T}\sum_t \ln p_t(\text{target})$ (natural log) and the perplexity $\exp(J)$. (iii) Explain in one or two sentences what "teacher forcing" means and why the target sequence is the input sequence shifted left by one position.
-5. **Connections (5 points).** (i) Attention computes $\sum_j P_{ij} v_j$ with $P_{ij} \propto \exp(q_i^\top k_j/\sqrt{d_k})$. Relate this to a kernel-weighted average / soft nearest-neighbor lookup, and say what the softmax temperature controls. (ii) Compare one self-attention layer with one RNN layer for a length-$L$ sequence, in terms of the longest path a gradient travels between two positions and the amount of work that can be parallelized.
----
+## 1. **Shapes and parameters** 
+
+A decoder block has query/key/value/output projections $W_Q, W_K, W_V, W_O$ (each in $\mathbb{R}^{d \times d}$, with a bias), two LayerNorms (each with a scale and a shift), and a position-wise FFN $d \to d_{ff} \to d$ (two affine layers). Give the parameter count of one block as a formula in $d, d_{ff}$, then count the whole model for $d=64$, $n_{head}=4$, $d_{ff}=256$, $n_{layer}=2$, vocabulary $V=2000$, context length $L=64$, learned positional embeddings, a final LayerNorm, and a weight-tied LM head (no separate output matrix or bias).
+
+## 2. **One attention head, by hand** 
+
+Take $L = 3$, $d_k = 2$, and (projections already applied)
+```math
+Q = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}, \quad
+K = \begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 1 & 1 \end{bmatrix}, \quad
+V = \begin{bmatrix} 1 & 2 \\ 3 & 4 \\ 5 & 6 \end{bmatrix}
+```
+   Compute the scaled scores $QK^\top/\sqrt{d_k}$, apply the causal mask, take the row-wise softmax to get the attention matrix $P$, and compute the output $PV$. Then state what the output of position 1 would be *without* the mask, and explain in one sentence why the causal mask is required when pre-training a language model with a next-token objective.
+
+## 3. **Scaling and position** 
+
+- (i) Explain why the scores are divided by $\sqrt{d_k}$: what happens to the softmax if $d_k$ is large and this factor is removed?
+
+- (ii) Sinusoidal positional encodings are $PE(p, 2i) = \sin(p/10000^{2i/d})$, $PE(p, 2i+1) = \cos(p/10000^{2i/d})$. For $d = 4$, compute $PE(0)$, $PE(1)$, $PE(2)$, and explain why *some* position signal is needed even though the block already uses a causal mask.
+ 
+## 4. **The pre-training objective, by hand**
+
+A character LM with vocabulary $\lbrace a, b, c \rbrace$ is teacher-forced on one sequence. At three positions it outputs the logits below, and the next-token targets are $b, c, a$ (indices 1, 2, 0):
+
+```math
+\text{pos 1: } (2.0, 1.0, 0.0),\quad \text{pos 2: } (0.0, 2.0, 1.0),\quad \text{pos 3: } (1.0, 0.0, 2.0)
+```
+
+- (i) Compute the softmax at each position and the probability it assigns to the target.
+
+- (ii) Compute the mean next-token cross-entropy $J = -\frac{1}{T}\sum_t \ln p_t(\text{target})$ (natural log) and the perplexity $\exp(J)$.
+
+- (iii) Explain in one or two sentences what "teacher forcing" means and why the target sequence is the input sequence shifted left by one position.
+
+## 5. **Connections** 
+
+- (i) Attention computes $\sum_j P_{ij} v_j$ with $P_{ij} \propto \exp(q_i^\top k_j/\sqrt{d_k})$. Relate this to a kernel-weighted average / soft nearest-neighbor lookup, and say what the softmax temperature controls.
+
+- (ii) Compare one self-attention layer with one RNN layer for a length-$`L`$ sequence, in terms of the longest path a gradient travels between two positions and the amount of work that can be parallelized.
  
 ## Part II: Post-training a Pretrained Model [65 marks]
  
